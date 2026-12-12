@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EECECC">
+<title>Nuestros recuerdos · Asociación Beatriz Pastor</title>
+<link rel="icon" href="logo-abanico.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500..800;1,500..800&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--nacar:#FFFAF8;--papel:#FFFDFA;--rosa:#EECECC;--palo:#E4C0BE;--tinta:#2A1E20;--suave:#5F4349;--ciruela:#6B2B41;--ciruela-p:#451A2A;--oro:#8D7235;--oro-l:#C9A55A;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--rosa) url(img/fondo.webp) center/cover fixed;color:var(--tinta);font:400 1.02rem/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ciruela);outline-offset:3px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;margin:0;text-wrap:balance}
+h1 em,h2 em{color:var(--ciruela)}
+.vista{position:fixed;inset:0;overflow:hidden auto;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+body[data-v=entrada] #entrada,body[data-v=estante] #estante,body[data-v=album] #album{visibility:visible;opacity:1;transition:opacity .35s}
+.maqueta{position:fixed;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:30;padding:4px 14px;border-radius:99px;background:rgba(42,30,32,.86);color:#fff;font-size:.78rem;font-weight:600;white-space:nowrap;pointer-events:none}
+
+/* ---- entrada ---- */
+#entrada{display:grid;place-items:center;padding:calc(24px + var(--st)) 18px 50px}
+.flor{position:fixed;pointer-events:none;background:no-repeat center/contain}
+.flor.a{top:-18px;left:-30px;width:min(44vw,300px);aspect-ratio:1;transform:scaleX(-1) rotate(-8deg);background-image:url(img/flor-arriba.webp)}
+.flor.b{bottom:-14px;right:-24px;width:min(50vw,330px);aspect-ratio:1;background-image:url(img/flor-abajo.webp)}
+.tarjeta{position:relative;width:100%;max-width:390px;text-align:center;background:var(--papel);border-radius:6px;padding:40px 26px 30px;box-shadow:0 30px 60px -24px rgba(69,26,42,.5),0 2px 6px rgba(69,26,42,.12)}
+.tarjeta::before{content:"";position:absolute;inset:9px;border:1px solid var(--oro-l);pointer-events:none;border-radius:2px}
+.tarjeta>*{position:relative}
+.tarjeta .logo{width:84px;height:84px;display:block;margin:0 auto 10px}
+.tarjeta h1{font-size:2.15rem;line-height:1.12;font-weight:700}
+.tarjeta p{margin:12px auto 0;color:var(--suave);max-width:19em}
+.google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin-top:26px;border:1px solid #916F69;border-radius:99px;background:#fff;font-weight:700}
+.google svg{width:22px;height:22px}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 28px;border:0;border-radius:99px;background:linear-gradient(180deg,#7F3852,var(--ciruela) 60%,var(--ciruela-p));color:#fff;font-weight:700;text-decoration:none;box-shadow:0 12px 24px -12px rgba(69,26,42,.8)}
+.boton:active,.google:active{transform:scale(.98)}
+.boton.ancho{width:100%}
+.campo{display:block;text-align:left;font-weight:700;margin:24px 0 6px}
+input{width:100%;min-height:52px;padding:0 18px;border:1px solid #916F69;border-radius:99px;background:#fff;text-align:center;font-size:1.1rem;letter-spacing:.08em;margin-bottom:14px}
+
+/* ---- estante ---- */
+#estante{padding:calc(26px + var(--st)) 20px 70px}
+.cab{display:flex;align-items:center;justify-content:space-between;max-width:860px;margin:0 auto}
+.cab img{width:52px;height:52px}
+.yo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:var(--ciruela);color:#fff;font-weight:700}
+#estante h1{max-width:860px;margin:18px auto 4px;font-size:clamp(2.1rem,9vw,3.2rem);line-height:1.1}
+#estante .sub{max-width:860px;margin:0 auto;color:var(--suave)}
+.libros{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;max-width:640px;margin:28px auto 0}
+.libro{position:relative;display:block;padding:0;border:0;background:none;text-align:left}
+.tapa{position:relative;display:block;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--ciruela);box-shadow:0 22px 34px -18px rgba(69,26,42,.75),5px 4px 0 -1px #F4E9E2,7px 6px 0 -1px #D9C3B8;transition:transform .25s}
+.libro:hover .tapa{transform:translateY(-5px) rotate(-.6deg)}
+.tapa img{width:100%;height:100%;object-fit:cover;display:block}
+.tapa::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,15,25,.38),rgba(255,255,255,.22) 4.5%,rgba(42,15,25,.2) 7%,transparent 12%)}
+.libro b{display:block;margin-top:16px;font:700 1.18rem/1.2 "Playfair Display",Georgia,serif}
+.libro small{display:block;color:var(--suave);font-size:.9rem;margin-top:3px}
+
+/* ---- álbum ---- */
+#album{display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.alto{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--st)) 12px 6px}
+.redondo{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,253,250,.9);color:var(--ciruela);box-shadow:0 4px 12px -4px rgba(69,26,42,.45)}
+.redondo svg{width:22px;height:22px}.redondo:disabled{opacity:.35;cursor:default}
+.alto h2{font-size:1.08rem;text-align:center}
+.mesa{position:relative;display:grid;place-items:center;min-height:0;container-type:size;perspective:1800px}
+.cuaderno{position:relative;width:min(94cqw,62cqh);aspect-ratio:.64;transform-style:preserve-3d;container-type:inline-size}
+.cuaderno::before{content:"";position:absolute;inset:3px -5px -5px 4px;border-radius:4px 10px 10px 4px;background:#F2E4DC;box-shadow:3px 3px 0 -1px #D5BDB1,0 30px 50px -22px rgba(69,26,42,.65)}
+.hoja{position:absolute;inset:0;border-radius:3px 9px 9px 3px;overflow:hidden;background:var(--papel);transform-origin:0 50%;backface-visibility:hidden;transition:transform .75s cubic-bezier(.45,.05,.25,1),opacity .2s .5s;box-shadow:0 1px 5px rgba(69,26,42,.2)}
+.hoja::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(69,26,42,.2),transparent 7%),linear-gradient(90deg,transparent 93%,rgba(69,26,42,.05))}
+.hoja.pasada{transform:rotateY(-128deg);opacity:0;pointer-events:none}
+.hoja.lejos{visibility:hidden}
+.foto{position:absolute;display:block;padding:1.9cqw;border:0;background:#fff;box-shadow:0 1.4cqw 3cqw -1cqw rgba(69,26,42,.42),0 0 1px rgba(69,26,42,.4);rotate:var(--g,0deg)}
+.foto img{display:block;width:100%;height:auto}
+/* cantoneras doradas */
+.foto::before,.foto::after{content:"";position:absolute;width:8cqw;height:8cqw;background:linear-gradient(135deg,#E7CD8E,#B98F3E);clip-path:polygon(0 0,100% 0,0 100%)}
+.foto::before{left:-1cqw;top:-1cqw}.foto::after{right:-1cqw;bottom:-1cqw;rotate:180deg}
+.letra{position:absolute;font:italic 600 6.1cqw/1.2 "Playfair Display",Georgia,serif;color:var(--ciruela);margin:0}
+.letra.gr{font-size:8.6cqw;font-style:normal;font-weight:700;line-height:1.08}
+.adorno{position:absolute;pointer-events:none}
+.portada img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.titulo{position:absolute;left:8%;right:8%;top:28%;text-align:center}
+.titulo h3{font-size:11.6cqw;line-height:1.05;font-weight:700}
+.titulo p{margin:2.5cqw 0 0;font:600 4.1cqw/1.4 Manrope,sans-serif}
+.titulo .placa h3{font-size:9.4cqw}
+.portada.noche{color:#FFF1D2}.portada.noche h3{text-shadow:0 1cqw 5cqw #060A20}
+.placa{display:inline-block;padding:4.5cqw 6cqw;background:rgba(255,253,250,.92);box-shadow:0 0 0 .4cqw var(--oro-l) inset,0 4cqw 8cqw -4cqw rgba(69,26,42,.5);color:var(--ciruela)}
+.hueco{position:absolute;display:grid;place-items:center;border:1.5px dashed #B98F3E;background:rgba(238,206,204,.25);color:var(--oro);rotate:var(--g,0deg)}
+.hueco svg{width:12cqw;height:12cqw}
+.centro{position:absolute;left:9%;right:9%;text-align:center}
+.centro p{font-size:4.3cqw;line-height:1.5;margin:2.5cqw 0 5cqw;color:var(--suave)}
+.play{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;width:19cqw;height:19cqw;border-radius:50%;background:rgba(255,253,250,.94);color:var(--ciruela);box-shadow:0 2cqw 6cqw rgba(42,15,25,.4)}
+.play svg{width:9cqw;height:9cqw;margin-left:1cqw}
+.bajo{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 12px calc(40px + var(--sb))}
+.bajo span{min-width:76px;text-align:center;font-weight:700;font-size:.95rem;color:var(--ciruela-p);font-variant-numeric:tabular-nums}
+
+/* ---- foto grande ---- */
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(32,14,20,.97);color:#fff}
+dialog[open]{display:grid;grid-template-rows:auto 1fr auto}
+dialog .alto .redondo,dialog .bajo .redondo{background:rgba(255,255,255,.14);color:#fff}
+#grande{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.marco{min-height:0;padding:4px}
+.acc{display:flex;justify-content:center;gap:10px;padding:10px 14px calc(44px + var(--sb))}
+.acc button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:none;font-weight:700}
+.acc button.si{background:#fff;color:var(--ciruela-p);border-color:#fff}.acc svg{width:20px;height:20px}
+.aviso{position:fixed;left:50%;bottom:calc(112px + var(--sb));transform:translateX(-50%);padding:11px 20px;border-radius:99px;background:var(--papel);color:var(--tinta);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;width:max-content;max-width:88vw}.aviso.si{opacity:1}
+@media (max-height:700px){.bajo{padding-bottom:calc(34px + var(--sb))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.hoja.pasada{transform:none}}
+</style>
+</head>
+<body data-v="entrada">
+
+<section class="vista" id="entrada" aria-label="Entrar">
+  <div class="flor a"></div><div class="flor b"></div>
+  <div class="tarjeta">
+    <img class="logo" src="logo-abanico.svg" alt="Asociación Beatriz Pastor">
+    <h1>Nuestros <em>recuerdos</em></h1>
+    <div id="paso1">
+      <p>El álbum de las familias de la asociación.</p>
+      <button class="google" type="button" id="bgoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.3-.1-2.700-.4-4z"/><path fill="#FF3D00" d="m6.300 14.700 6.600 4.800A12 12 0 0 1 24 12c3 0 5.800 1.100 7.900 3l5.700-5.700A20 20 0 0 0 6.300 14.700z"/><path fill="#4CAF50" d="M24 44c5.200 0 9.900-2 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.300-.1-2.700-.4-4z"/></svg>Entrar con Google</button>
+    </div>
+    <div id="paso2" hidden>
+      <label class="campo" for="clave">Contraseña del grupo</label>
+      <input id="clave" type="text" autocomplete="off" autocapitalize="none" placeholder="La del WhatsApp">
+      <button class="boton ancho" type="button" id="bentrar">Abrir el álbum</button>
+      <p>Solo te la pedimos la primera vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="estante" aria-label="Álbumes">
+  <div class="cab"><img src="logo-abanico.svg" alt="Asociación Beatriz Pastor"><span class="yo" aria-label="Tu cuenta">F</span></div>
+  <h1>Nuestros <em>recuerdos</em></h1>
+  <p class="sub">Elige un álbum y pasa las páginas.</p>
+  <div class="libros">
+    <button class="libro" type="button" data-album="princesas"><span class="tapa"><img src="img/portada-princesas.webp" alt=""></span><b>Cabalgata de las Princesas</b><small>5 de diciembre de 2026</small></button>
+    <button class="libro" type="button" data-album="visir"><span class="tapa"><img src="img/portada-visir.webp" alt=""></span><b>Cabalgata del Gran Visir</b><small>11 de diciembre de 2026<br>Esperando vuestras fotos</small></button>
+  </div>
+</section>
+
+<section class="vista" id="album" aria-label="Álbum abierto">
+  <div class="alto"><button class="redondo" type="button" id="cerrar" aria-label="Volver a los álbumes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="nombrealbum"></h2><button class="redondo" type="button" id="mas" aria-label="Añadir mis fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="mesa" id="mesa"><div class="cuaderno" id="cuaderno"></div></div>
+  <div class="bajo"><button class="redondo" type="button" id="ant" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="num" aria-live="polite"></span><button class="redondo" type="button" id="sig" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</section>
+
+<dialog id="visor" aria-label="Foto a pantalla completa">
+  <div class="alto"><button class="redondo" type="button" id="vcerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="vnum" style="font-weight:700"></span><span style="width:46px"></span></div>
+  <div class="marco"><img id="grande" alt=""></div>
+  <div class="acc"><button type="button" class="si" id="bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></svg>Guardar</button><button type="button" id="quitar">Quitar esta foto</button></div>
+  <div class="aviso" id="aviso" role="status"></div>
+</dialog>
+<div class="maqueta">Maqueta: los dibujos ocupan el sitio de las fotos</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const foto = (n,x,y,w,g) => `<button class="foto" type="button" data-foto="${n}" style="left:${x}%;top:${y}%;width:${w}%;--g:${g}deg" aria-label="Ver foto"><img src="img/${n}.webp" alt="" draggable="false"></button>`;
+const hueco = (x,y,w,h,g) => `<span class="hueco" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--g:${g}deg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.500"/></svg></span>`;
+const flor = (f,est) => `<img class="adorno" src="img/${f}.webp" alt="" style="${est}">`;
+const FLOR1 = flor('flor-abajo','right:-5%;bottom:-3%;width:44%'), FLOR2 = flor('flor-arriba','right:-4%;top:-3%;width:40%');
+const VISIR = 'https://visir.asociacionbeatrizpastor.com/';
+const ALBUMES = {
+  princesas:{nombre:'Las Princesas', paginas:[
+    ['portada',`<img class="fondo" src="img/portada-princesas.webp" alt=""><div class="titulo" style="top:6%"><div class="placa"><h3>Cabalgata de las Princesas</h3><p>5 de diciembre de 2026</p></div></div>`],
+    ['',FLOR1+`<h3 class="letra gr" style="left:9%;top:5%">Antes de salir</h3>`+foto('d4',8,16,58,-2.5)+foto('d5',40,50,50,2.5)+`<p class="letra" style="left:8%;top:62%;width:29%">Nervios, lazos y horquillas</p>`],
+    ['',`<h3 class="letra gr" style="left:9%;top:5%">Calle a calle</h3>`+foto('d1',7,16,84,-1.5)+foto('d3',10,57,82,2)],
+    ['',FLOR2+foto('d2',11,9,76,-1.2)+`<p class="letra" style="left:11%;right:11%;top:85%;text-align:center">Y entonces empezó a nevar</p>`],
+    ['',flor('adorno-princesas','right:5%;bottom:9%;width:36%')+`<h3 class="letra gr" style="left:9%;top:5%">Todos juntos</h3>`+foto('d6',7,16,85,1.6)+foto('d7',12,58,48,-3)],
+    ['',`<h3 class="letra gr" style="left:9%;right:9%;top:9%;text-align:center">Nuestro vídeo</h3><button class="foto" type="button" data-video style="left:8%;top:24%;width:84%" aria-label="Ver el vídeo"><img src="img/d1.webp" alt="" draggable="false"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg></span></button><p class="letra" style="left:10%;right:10%;top:74%;text-align:center">Dadle al play y volved a aquella tarde</p>`],
+    ['',FLOR1+flor('adorno-princesas','left:25%;top:9%;width:50%')+`<div class="centro" style="top:42%"><h3 class="letra gr" style="position:static">Gracias, familias</h3><p>Este álbum existe por vosotros.<br>¿Tenéis más fotos de aquel día?</p><a class="boton" href="#" data-mas>Añadir las mías</a></div>`],
+  ]},
+  visir:{nombre:'El Gran Visir', paginas:[
+    ['portada noche',`<img class="fondo" src="img/portada-visir.webp" alt=""><div class="titulo" style="top:34%"><h3>Cabalgata del Gran Visir</h3><p>11 de diciembre de 2026</p></div>`],
+    ['',`<h3 class="letra gr" style="left:9%;right:9%;top:6%;text-align:center">Aquí van las vuestras</h3>`+hueco(8,21,52,24,-2.5)+hueco(54,42,38,30,2.5)+hueco(10,51,37,22,-1.5)+flor('adorno-visir','left:72%;top:18%;width:17%')+`<div class="centro" style="top:79%"><a class="boton" href="${VISIR}" target="_blank" rel="noopener">Añadir las mías</a></div>`],
+  ]},
+};
+let album, pag = 0, fotos = [], fi = 0;
+function ver(v){ document.body.dataset.v = v; document.querySelectorAll('.vista').forEach(s => s.inert = s.id !== v); }
+function abrir(k){
+  album = ALBUMES[k]; pag = 0; $('nombrealbum').textContent = album.nombre;
+  $('cuaderno').innerHTML = album.paginas.map(([c,h],i) => `<div class="hoja ${c}" style="z-index:${album.paginas.length-i}">${h}</div>`).join('');
+  fotos = [...new Set([...$('cuaderno').querySelectorAll('[data-foto]')].map(b => b.dataset.foto))];
+  pintar(); ver('album'); history.pushState({v:'album'},'');
+}
+function pintar(){
+  [...$('cuaderno').children].forEach((h,i) => { h.classList.toggle('pasada', i < pag); h.classList.toggle('lejos', i > pag+1 || i < pag-1); h.inert = i !== pag; });
+  const n = album.paginas.length;
+  $('num').textContent = pag ? `${pag} de ${n-1}` : 'Portada'; $('ant').disabled = !pag; $('sig').disabled = pag === n-1;
+}
+function pasar(d){ const n = pag+d; if (n < 0 || n >= album.paginas.length) return; pag = n; pintar(); }
+function grande(i){ fi = (i+fotos.length)%fotos.length; $('grande').src = `img/${fotos[fi]}.webp`; $('vnum').textContent = `${fi+1} de ${fotos.length}`; if (!$('visor').open) $('visor').showModal(); }
+let t; function avisar(x){ $('aviso').textContent = x; $('aviso').classList.add('si'); clearTimeout(t); t = setTimeout(()=>$('aviso').classList.remove('si'),2600); }
+$('bgoogle').onclick = () => { $('paso1').hidden = true; $('paso2').hidden = false; $('clave').focus(); };
+$('bentrar').onclick = () => ver('estante'); $('clave').onkeydown = e => { if (e.key === 'Enter') ver('estante'); };
+document.querySelectorAll('[data-album]').forEach(b => b.onclick = () => abrir(b.dataset.album));
+$('cerrar').onclick = () => history.back(); addEventListener('popstate', () => { if ($('visor').open) $('visor').close(); ver('estante'); });
+$('mas').onclick = () => { open(VISIR,'_blank','noopener'); };
+$('ant').onclick = () => pasar(-1); $('sig').onclick = () => pasar(1);
+let x0 = null, movido = false;
+function arrastre(el,fn){ el.addEventListener('pointerdown', e => { x0 = [e.clientX,e.clientY]; movido = false; }); el.addEventListener('pointerup', e => { if (!x0) return; const dx = e.clientX-x0[0], dy = e.clientY-x0[1]; x0 = null; if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.3){ movido = true; fn(dx < 0 ? 1 : -1); } }); el.style.touchAction = 'pan-y'; }
+arrastre($('mesa'), pasar); arrastre($('grande'), d => grande(fi+d));
+$('cuaderno').addEventListener('click', e => {
+  if (movido){ movido = false; e.preventDefault(); return; }
+  const f = e.target.closest('[data-foto]'); if (f) return grande(fotos.indexOf(f.dataset.foto));
+  if (e.target.closest('[data-mas]')){ e.preventDefault(); $('mas').click(); }
+});
+$('grande').draggable = false;
+$('vcerrar').onclick = () => $('visor').close(); $('bajar').onclick = () => avisar('En la de verdad, se guarda en el móvil'); $('quitar').onclick = () => avisar('Aviso enviado. La quitamos enseguida');
+addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; if ($('visor').open) grande(fi+d); else if (document.body.dataset.v === 'album') pasar(d); });
+ver('entrada');
+</script>
+</body>
+</html>
