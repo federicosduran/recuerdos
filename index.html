@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="El álbum de las familias de la Asociación Beatriz Pastor.">
 <meta name="theme-color" content="#EECECC">
 <title>Nuestros recuerdos · Asociación Beatriz Pastor</title>
 <link rel="icon" href="logo-abanico.svg">
@@ -22,7 +24,6 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:linin
 h1 em,h2 em{color:var(--ciruela)}
 .vista{position:fixed;inset:0;overflow:hidden auto;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
 body[data-v=entrada] #entrada,body[data-v=estante] #estante,body[data-v=album] #album{visibility:visible;opacity:1;transition:opacity .35s}
-.maqueta{position:fixed;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:30;padding:4px 14px;border-radius:99px;background:rgba(42,30,32,.86);color:#fff;font-size:.78rem;font-weight:600;white-space:nowrap;pointer-events:none}
 
 /* ---- entrada ---- */
 #entrada{display:grid;place-items:center;padding:calc(24px + var(--st)) 18px 50px}
@@ -73,7 +74,7 @@ input{width:100%;min-height:52px;padding:0 18px;border:1px solid #916F69;border-
 .hoja.pasada{transform:rotateY(-128deg);opacity:0;pointer-events:none}
 .hoja.lejos{visibility:hidden}
 .foto{position:absolute;display:block;padding:1.9cqw;border:0;background:#fff;box-shadow:0 1.4cqw 3cqw -1cqw rgba(69,26,42,.42),0 0 1px rgba(69,26,42,.4);rotate:var(--g,0deg)}
-.foto img{display:block;width:100%;height:auto}
+.foto img{display:block;width:100%;height:auto;background:#F1E3DC}
 /* cantoneras doradas */
 .foto::before,.foto::after{content:"";position:absolute;width:8cqw;height:8cqw;background:linear-gradient(135deg,#E7CD8E,#B98F3E);clip-path:polygon(0 0,100% 0,0 100%)}
 .foto::before{left:-1cqw;top:-1cqw}.foto::after{right:-1cqw;bottom:-1cqw;rotate:180deg}
@@ -108,6 +109,24 @@ dialog .alto .redondo,dialog .bajo .redondo{background:rgba(255,255,255,.14);col
 .aviso{position:fixed;left:50%;bottom:calc(112px + var(--sb));transform:translateX(-50%);padding:11px 20px;border-radius:99px;background:var(--papel);color:var(--tinta);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;width:max-content;max-width:88vw}.aviso.si{opacity:1}
 @media (max-height:700px){.bajo{padding-bottom:calc(34px + var(--sb))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.hoja.pasada{transform:none}}
+
+/* ---- álbum real ---- */
+button.yo{padding:0;cursor:pointer}
+.error{color:#9B1C31!important;font-weight:700;max-width:none!important}
+#bgoogle{display:grid;place-items:center;min-height:44px;margin-top:26px;color-scheme:light}
+.tarjeta .nota{font-size:.84rem;margin-top:20px;max-width:none}
+.tarjeta form button:disabled,.acc button:disabled{opacity:.6}
+.video{padding:1.9cqw}.tele{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;overflow:hidden}.tele img{width:100%;height:100%!important;object-fit:cover}
+.video iframe{position:absolute;inset:1.9cqw;width:calc(100% - 3.8cqw);height:calc(100% - 3.8cqw);border:0;z-index:2}
+.acc{flex-wrap:wrap;align-items:center}.acc p{width:100%;margin:0 0 4px;text-align:center;font-weight:600}
+dialog.papel{width:min(94vw,560px);height:fit-content;max-height:88dvh;margin:auto;padding:26px 22px;background:var(--papel);color:var(--tinta);border-radius:10px;overflow:auto;overscroll-behavior:contain}
+dialog.papel[open]{display:block}dialog.papel::backdrop{background:rgba(42,15,25,.6)}
+dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.12rem;margin:26px 0 8px}
+.papel .fila{display:grid;gap:10px}.liso{min-height:48px;padding:0 18px;border:1px solid #916F69;border-radius:99px;background:#fff;font-weight:700}
+.papel ul{list-style:none;margin:0;padding:0}.papel li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid #EADBD4}
+.papel li span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.papel li small{display:block;color:var(--suave)}.papel li img{width:74px;height:74px;object-fit:cover;border-radius:4px}
+.papel li button{min-height:44px;padding:0 14px;border:1px solid #916F69;border-radius:99px;background:#fff;font-weight:700;font-size:.9rem}
+.papel input{text-align:left;letter-spacing:0;margin:0 0 10px}
 </style>
 </head>
 <body data-v="entrada">
@@ -117,26 +136,28 @@ dialog .alto .redondo,dialog .bajo .redondo{background:rgba(255,255,255,.14);col
   <div class="tarjeta">
     <img class="logo" src="logo-abanico.svg" alt="Asociación Beatriz Pastor">
     <h1>Nuestros <em>recuerdos</em></h1>
-    <div id="paso1">
-      <p>El álbum de las familias de la asociación.</p>
-      <button class="google" type="button" id="bgoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.3-.1-2.700-.4-4z"/><path fill="#FF3D00" d="m6.300 14.700 6.600 4.800A12 12 0 0 1 24 12c3 0 5.800 1.100 7.900 3l5.700-5.700A20 20 0 0 0 6.300 14.700z"/><path fill="#4CAF50" d="M24 44c5.200 0 9.900-2 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.300-.1-2.700-.4-4z"/></svg>Entrar con Google</button>
-    </div>
-    <div id="paso2" hidden>
+    <p>El álbum de las familias de la asociación.</p>
+    <p id="paso0" role="status">Un momento…</p>
+    <button class="boton" type="button" id="reintentar" style="margin-top:16px" hidden>Reintentar</button>
+    <div id="paso1" hidden><div id="bgoogle"></div></div>
+    <div id="paso2" hidden><form id="fclave">
       <label class="campo" for="clave">Contraseña del grupo</label>
-      <input id="clave" type="text" autocomplete="off" autocapitalize="none" placeholder="La del WhatsApp">
-      <button class="boton ancho" type="button" id="bentrar">Abrir el álbum</button>
-      <p>Solo te la pedimos la primera vez.</p>
-    </div>
+      <input id="clave" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-describedby="error">
+      <button class="boton ancho" id="bentrar">Abrir el álbum</button>
+      <p>Está en el grupo de WhatsApp. Solo te la pedimos la primera vez.</p>
+    </form></div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="nota">Solo guardamos tu nombre y tu correo, para saber quién entra.</p>
   </div>
 </section>
 
 <section class="vista" id="estante" aria-label="Álbumes">
-  <div class="cab"><img src="logo-abanico.svg" alt="Asociación Beatriz Pastor"><span class="yo" aria-label="Tu cuenta">F</span></div>
+  <div class="cab"><img src="logo-abanico.svg" alt="Asociación Beatriz Pastor"><button type="button" class="yo" id="yo" aria-label="Tu cuenta"></button></div>
   <h1>Nuestros <em>recuerdos</em></h1>
   <p class="sub">Elige un álbum y pasa las páginas.</p>
   <div class="libros">
-    <button class="libro" type="button" data-album="princesas"><span class="tapa"><img src="img/portada-princesas.webp" alt=""></span><b>Cabalgata de las Princesas</b><small>5 de diciembre de 2026</small></button>
-    <button class="libro" type="button" data-album="visir"><span class="tapa"><img src="img/portada-visir.webp" alt=""></span><b>Cabalgata del Gran Visir</b><small>11 de diciembre de 2026<br>Esperando vuestras fotos</small></button>
+    <button class="libro" type="button" data-album="princesas"><span class="tapa"><img src="img/portada-princesas.webp" alt=""></span><b>Cabalgata de las Princesas</b><small>5 de diciembre de 2026<br><span id="n-princesas"></span></small></button>
+    <button class="libro" type="button" data-album="visir"><span class="tapa"><img src="img/portada-visir.webp" alt=""></span><b>Cabalgata del Gran Visir</b><small>11 de diciembre de 2026<br><span id="n-visir"></span></small></button>
   </div>
 </section>
 
@@ -147,69 +168,19 @@ dialog .alto .redondo,dialog .bajo .redondo{background:rgba(255,255,255,.14);col
 </section>
 
 <dialog id="visor" aria-label="Foto a pantalla completa">
-  <div class="alto"><button class="redondo" type="button" id="vcerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="vnum" style="font-weight:700"></span><span style="width:46px"></span></div>
+  <div class="alto"><button class="redondo" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="vnum" style="font-weight:700"></span><span style="width:46px"></span></div>
   <div class="marco"><img id="grande" alt=""></div>
-  <div class="acc"><button type="button" class="si" id="bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></svg>Guardar</button><button type="button" id="quitar">Quitar esta foto</button></div>
-  <div class="aviso" id="aviso" role="status"></div>
+  <div><div class="acc" id="acc1"><button type="button" class="si" id="bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></svg>Guardar</button><button type="button" id="quitar">Quitar esta foto</button></div>
+  <div class="acc" id="acc2" hidden><p>¿La quitamos? Dejará de verla todo el mundo.</p><button type="button" class="si" id="siquitar">Sí, quitarla</button><button type="button" id="nodejar">No, dejarla</button></div></div>
 </dialog>
-<div class="maqueta">Maqueta: los dibujos ocupan el sitio de las fotos</div>
 
-<script>
-const $ = id => document.getElementById(id);
-const foto = (n,x,y,w,g) => `<button class="foto" type="button" data-foto="${n}" style="left:${x}%;top:${y}%;width:${w}%;--g:${g}deg" aria-label="Ver foto"><img src="img/${n}.webp" alt="" draggable="false"></button>`;
-const hueco = (x,y,w,h,g) => `<span class="hueco" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--g:${g}deg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.500"/></svg></span>`;
-const flor = (f,est) => `<img class="adorno" src="img/${f}.webp" alt="" style="${est}">`;
-const FLOR1 = flor('flor-abajo','right:-5%;bottom:-3%;width:44%'), FLOR2 = flor('flor-arriba','right:-4%;top:-3%;width:40%');
-const VISIR = 'https://visir.asociacionbeatrizpastor.com/';
-const ALBUMES = {
-  princesas:{nombre:'Las Princesas', paginas:[
-    ['portada',`<img class="fondo" src="img/portada-princesas.webp" alt=""><div class="titulo" style="top:6%"><div class="placa"><h3>Cabalgata de las Princesas</h3><p>5 de diciembre de 2026</p></div></div>`],
-    ['',FLOR1+`<h3 class="letra gr" style="left:9%;top:5%">Antes de salir</h3>`+foto('d4',8,16,58,-2.5)+foto('d5',40,50,50,2.5)+`<p class="letra" style="left:8%;top:62%;width:29%">Nervios, lazos y horquillas</p>`],
-    ['',`<h3 class="letra gr" style="left:9%;top:5%">Calle a calle</h3>`+foto('d1',7,16,84,-1.5)+foto('d3',10,57,82,2)],
-    ['',FLOR2+foto('d2',11,9,76,-1.2)+`<p class="letra" style="left:11%;right:11%;top:85%;text-align:center">Y entonces empezó a nevar</p>`],
-    ['',flor('adorno-princesas','right:5%;bottom:9%;width:36%')+`<h3 class="letra gr" style="left:9%;top:5%">Todos juntos</h3>`+foto('d6',7,16,85,1.6)+foto('d7',12,58,48,-3)],
-    ['',`<h3 class="letra gr" style="left:9%;right:9%;top:9%;text-align:center">Nuestro vídeo</h3><button class="foto" type="button" data-video style="left:8%;top:24%;width:84%" aria-label="Ver el vídeo"><img src="img/d1.webp" alt="" draggable="false"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg></span></button><p class="letra" style="left:10%;right:10%;top:74%;text-align:center">Dadle al play y volved a aquella tarde</p>`],
-    ['',FLOR1+flor('adorno-princesas','left:25%;top:9%;width:50%')+`<div class="centro" style="top:42%"><h3 class="letra gr" style="position:static">Gracias, familias</h3><p>Este álbum existe por vosotros.<br>¿Tenéis más fotos de aquel día?</p><a class="boton" href="#" data-mas>Añadir las mías</a></div>`],
-  ]},
-  visir:{nombre:'El Gran Visir', paginas:[
-    ['portada noche',`<img class="fondo" src="img/portada-visir.webp" alt=""><div class="titulo" style="top:34%"><h3>Cabalgata del Gran Visir</h3><p>11 de diciembre de 2026</p></div>`],
-    ['',`<h3 class="letra gr" style="left:9%;right:9%;top:6%;text-align:center">Aquí van las vuestras</h3>`+hueco(8,21,52,24,-2.5)+hueco(54,42,38,30,2.5)+hueco(10,51,37,22,-1.5)+flor('adorno-visir','left:72%;top:18%;width:17%')+`<div class="centro" style="top:79%"><a class="boton" href="${VISIR}" target="_blank" rel="noopener">Añadir las mías</a></div>`],
-  ]},
-};
-let album, pag = 0, fotos = [], fi = 0;
-function ver(v){ document.body.dataset.v = v; document.querySelectorAll('.vista').forEach(s => s.inert = s.id !== v); }
-function abrir(k){
-  album = ALBUMES[k]; pag = 0; $('nombrealbum').textContent = album.nombre;
-  $('cuaderno').innerHTML = album.paginas.map(([c,h],i) => `<div class="hoja ${c}" style="z-index:${album.paginas.length-i}">${h}</div>`).join('');
-  fotos = [...new Set([...$('cuaderno').querySelectorAll('[data-foto]')].map(b => b.dataset.foto))];
-  pintar(); ver('album'); history.pushState({v:'album'},'');
-}
-function pintar(){
-  [...$('cuaderno').children].forEach((h,i) => { h.classList.toggle('pasada', i < pag); h.classList.toggle('lejos', i > pag+1 || i < pag-1); h.inert = i !== pag; });
-  const n = album.paginas.length;
-  $('num').textContent = pag ? `${pag} de ${n-1}` : 'Portada'; $('ant').disabled = !pag; $('sig').disabled = pag === n-1;
-}
-function pasar(d){ const n = pag+d; if (n < 0 || n >= album.paginas.length) return; pag = n; pintar(); }
-function grande(i){ fi = (i+fotos.length)%fotos.length; $('grande').src = `img/${fotos[fi]}.webp`; $('vnum').textContent = `${fi+1} de ${fotos.length}`; if (!$('visor').open) $('visor').showModal(); }
-let t; function avisar(x){ $('aviso').textContent = x; $('aviso').classList.add('si'); clearTimeout(t); t = setTimeout(()=>$('aviso').classList.remove('si'),2600); }
-$('bgoogle').onclick = () => { $('paso1').hidden = true; $('paso2').hidden = false; $('clave').focus(); };
-$('bentrar').onclick = () => ver('estante'); $('clave').onkeydown = e => { if (e.key === 'Enter') ver('estante'); };
-document.querySelectorAll('[data-album]').forEach(b => b.onclick = () => abrir(b.dataset.album));
-$('cerrar').onclick = () => history.back(); addEventListener('popstate', () => { if ($('visor').open) $('visor').close(); ver('estante'); });
-$('mas').onclick = () => { open(VISIR,'_blank','noopener'); };
-$('ant').onclick = () => pasar(-1); $('sig').onclick = () => pasar(1);
-let x0 = null, movido = false;
-function arrastre(el,fn){ el.addEventListener('pointerdown', e => { x0 = [e.clientX,e.clientY]; movido = false; }); el.addEventListener('pointerup', e => { if (!x0) return; const dx = e.clientX-x0[0], dy = e.clientY-x0[1]; x0 = null; if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.3){ movido = true; fn(dx < 0 ? 1 : -1); } }); el.style.touchAction = 'pan-y'; }
-arrastre($('mesa'), pasar); arrastre($('grande'), d => grande(fi+d));
-$('cuaderno').addEventListener('click', e => {
-  if (movido){ movido = false; e.preventDefault(); return; }
-  const f = e.target.closest('[data-foto]'); if (f) return grande(fotos.indexOf(f.dataset.foto));
-  if (e.target.closest('[data-mas]')){ e.preventDefault(); $('mas').click(); }
-});
-$('grande').draggable = false;
-$('vcerrar').onclick = () => $('visor').close(); $('bajar').onclick = () => avisar('En la de verdad, se guarda en el móvil'); $('quitar').onclick = () => avisar('Aviso enviado. La quitamos enseguida');
-addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; if ($('visor').open) grande(fi+d); else if (document.body.dataset.v === 'album') pasar(d); });
-ver('entrada');
-</script>
+<dialog id="cuenta" class="papel" aria-label="Tu cuenta"><h2 id="ynombre"></h2><div class="fila"><button type="button" class="liso" id="bgestion" hidden>Gestionar el álbum</button><button type="button" class="liso" id="salir">Salir</button><button type="button" class="boton" data-cerrar>Volver</button></div></dialog>
+<dialog id="gestion" class="papel" aria-label="Gestionar el álbum"><h2>Gestionar el álbum</h2>
+  <h3>Fotos que han quitado</h3><ul id="gavisos"></ul>
+  <h3>Quién entra (<span id="gtotal"></span>)</h3><ul id="gmiembros"></ul>
+  <h3>Cambiar la contraseña del grupo</h3><form id="fnueva"><input id="nueva" type="text" autocomplete="off" aria-label="Contraseña nueva" minlength="8" maxlength="60" required><button class="boton ancho">Cambiarla</button></form>
+  <p><button type="button" class="liso" data-cerrar style="width:100%">Cerrar</button></p></dialog>
+<div class="aviso" id="aviso" role="status"></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

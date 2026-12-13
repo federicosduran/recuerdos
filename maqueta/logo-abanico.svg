@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">
+  <!-- Abanico flamenco semidesplegado: varillas en vino, ribete dorado -->
+  <g stroke="#7A1E2B" stroke-width="2">
+    <!-- varillas -->
+    <line x1="60" y1="104" x2="18" y2="52"/>
+    <line x1="60" y1="104" x2="26" y2="38"/>
+    <line x1="60" y1="104" x2="38" y2="27"/>
+    <line x1="60" y1="104" x2="52" y2="21"/>
+    <line x1="60" y1="104" x2="68" y2="21"/>
+    <line x1="60" y1="104" x2="82" y2="27"/>
+    <line x1="60" y1="104" x2="94" y2="38"/>
+    <line x1="60" y1="104" x2="102" y2="52"/>
+    <!-- varillas exteriores (palas) -->
+    <line x1="60" y1="104" x2="12" y2="66" stroke-width="2.6"/>
+    <line x1="60" y1="104" x2="108" y2="66" stroke-width="2.6"/>
+  </g>
+  <!-- ribete dorado: borde del paisaje del abanico -->
+  <path d="M12 66 Q14 48 26 38 Q36 24 52 21 Q60 19 68 21 Q84 24 94 38 Q106 48 108 66"
+        stroke="#C9A227" stroke-width="2.4" fill="none"/>
+  <!-- curvas interiores del papel -->
+  <path d="M22 60 Q36 40 60 37 Q84 40 98 60" stroke="#C9A227" stroke-width="1.4" fill="none" opacity="0.75"/>
+  <path d="M33 72 Q45 56 60 54 Q75 56 87 72" stroke="#C9A227" stroke-width="1.4" fill="none" opacity="0.5"/>
+  <!-- clavo / pivote -->
+  <circle cx="60" cy="104" r="4.5" fill="#7A1E2B"/>
+  <circle cx="60" cy="104" r="1.8" fill="#C9A227"/>
+  <!-- mota decorativa -->
+  <circle cx="60" cy="37" r="2.2" fill="#D96C47"/>
+</svg>
