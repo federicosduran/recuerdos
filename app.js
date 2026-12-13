@@ -17,6 +17,21 @@ async function pedir(accion, datos = {}) {
 }
 let t; function avisar(x) { const a = $('aviso'); (document.querySelector('dialog[open]') || document.body).append(a); a.textContent = x; a.classList.add('si'); clearTimeout(t); t = setTimeout(() => a.classList.remove('si'), 3200); }
 
+// ------------------------------------------------------------ registro de actividad (se avisa en la entrada)
+const reg = { visita: null, seg: 0, cola: [], toque: Date.now(), enviando: false };
+const apuntar = (t, f) => { if (guarda.s && f) reg.cola.push({ t, f: f.id }); };
+async function latido() {
+  if (!guarda.s || reg.enviando || (reg.visita && !reg.seg && !reg.cola.length)) return;
+  const segundos = reg.seg, eventos = reg.cola.splice(0, 100); reg.seg = 0; reg.enviando = true;
+  try { const r = await fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'actividad', sesion: guarda.s, visita: reg.visita, segundos, eventos, movil: matchMedia('(pointer:coarse)').matches }) }); if (!r.ok) throw 0; reg.visita = (await r.json()).visita; }
+  catch { reg.seg += segundos; reg.cola.unshift(...eventos); }
+  reg.enviando = false;
+}
+for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { reg.toque = Date.now(); }, { capture: true, passive: true });
+setInterval(() => { if (!document.hidden && document.body.dataset.v !== 'entrada' && Date.now() - reg.toque < 12e4) reg.seg++; }, 1000);
+setInterval(latido, 30000);
+addEventListener('visibilitychange', () => { if (document.hidden) latido(); });
+
 // ------------------------------------------------------------ vistas
 function ver(v) { document.body.dataset.v = v; document.querySelectorAll('.vista').forEach(s => s.inert = s.id !== v); }
 let yo = {}, FOTOS = [], libro, clave, pag = 0, fotos = [], fi = 0, cargadas = 0;
@@ -50,12 +65,12 @@ $('fclave').onsubmit = e => { e.preventDefault(); const c = $('clave').value.tri
 $('reintentar').onclick = () => { $('reintentar').hidden = true; prepararGoogle(); };
 
 async function cargar() {
-  const r = await pedir('fotos'); yo = r; FOTOS = r.fotos; cargadas = Date.now();
+  const r = await pedir('fotos'); yo = r; FOTOS = r.fotos; cargadas = Date.now(); if (!reg.visita) { reg.toque = Date.now(); latido(); }
   $('yo').textContent = (r.nombre || '?').trim()[0].toUpperCase(); $('ynombre').textContent = r.nombre; $('bgestion').hidden = !r.admin;
   pintarRevision();
   for (const k in LIBROS) { const n = FOTOS.filter(f => f.album === k).length; $('n-' + k).textContent = n ? `${n} ${n === 1 ? 'foto' : 'fotos'}` : 'Esperando vuestras fotos'; }
 }
-function fuera() { guarda.s = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); FOTOS = []; $('cuaderno').replaceChildren(); ver('entrada'); prepararGoogle(); }
+function fuera() { guarda.s = null; Object.assign(reg, { visita: null, seg: 0, cola: [] }); document.querySelectorAll('dialog[open]').forEach(d => d.close()); FOTOS = []; $('cuaderno').replaceChildren(); ver('entrada'); prepararGoogle(); }
 const conSesion = fn => async (...a) => { try { return await fn(...a); } catch (e) { if (e.codigo === 'sesion') fuera(); else avisar(e.message); } };
 
 // ------------------------------------------------------------ composición de páginas
@@ -131,7 +146,7 @@ function grande(i) {
   fi = (i + fotos.length) % fotos.length; const f = fotos[fi]; tapando = false; circulos = []; modo();
   $('grande').src = f.mini; const g = new Image(); g.onload = () => { if (fotos[fi] === f && !tapando) $('grande').src = f.grande; }; g.onerror = renovar; g.src = f.grande;
   $('vnum').textContent = `${fi + 1} de ${fotos.length}`; if (!$('visor').open) $('visor').showModal();
-  pintarCirculos();
+  pintarCirculos(); if (f.pub !== false) apuntar('ver', f);
 }
 /** Qué botones tocan: familia, confirmación, revisión (gestión) o tapando caras. */
 function modo(confirmar) {
@@ -204,11 +219,11 @@ $('quitar3').onclick = ocupado(async () => { const f = fotos[fi]; await pedir('q
 $('visor').addEventListener('close', () => { if (yo.admin) { pintarRevision(); if (!revisando && document.body.dataset.v === 'album') montar(); } revisando = false; });
 
 $('bajar').onclick = async () => {
-  const b = $('bajar'); b.disabled = true;
+  const b = $('bajar'), f = fotos[fi]; b.disabled = true;
   try {
-    const r = await fetch(fotos[fi].grande); if (!r.ok) throw 0; const ar = new File([await r.blob()], `recuerdo-${clave}-${fi + 1}.jpg`, { type: 'image/jpeg' });
-    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [ar] })) { try { await navigator.share({ files: [ar] }); } catch (e) { if (e.name !== 'AbortError') throw e; } }
-    else { const u = URL.createObjectURL(ar); el('a', { href: u, download: ar.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); }
+    const r = await fetch(f.grande); if (!r.ok) throw 0; const ar = new File([await r.blob()], `recuerdo-${clave}-${fi + 1}.jpg`, { type: 'image/jpeg' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [ar] })) { try { await navigator.share({ files: [ar] }); apuntar('guardar', f); } catch (e) { if (e.name !== 'AbortError') throw e; } }
+    else { const u = URL.createObjectURL(ar); el('a', { href: u, download: ar.name }).click(); apuntar('guardar', f); setTimeout(() => URL.revokeObjectURL(u), 1e4); }
   } catch { avisar('No se ha podido guardar. Prueba otra vez.'); }
   b.disabled = false;
 };
@@ -221,6 +236,9 @@ $('siquitar').onclick = conSesion(async () => {
 });
 
 // ------------------------------------------------------------ gestión (solo la asociación)
+const hora = x => new Date(x).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const tiempo = s => s < 60 ? 'menos de 1 min' : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const cuantas = (n, x) => `${n} ${x}${n === 1 ? '' : 's'}`;
 const dia = x => new Date(x).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const gestion = conSesion(async () => {
   const g = await pedir('gestion'); $('cuenta').close();
@@ -229,10 +247,21 @@ const gestion = conSesion(async () => {
     const bt = (x, volver) => el('button', { type: 'button', textContent: x, onclick: conSesion(async () => { await pedir('resolver', { aviso: a.id, volver }); await cargar(); gestion(); }) });
     li.append(bt('Dejarla fuera', false), bt('Devolverla', true)); return li;
   }) : [el('li', { textContent: 'Ninguna.' })]));
+  const abierta = new Set([...$('gmiembros').querySelectorAll('details[open]')].map(d => d.dataset.id));
   $('gmiembros').replaceChildren(...g.miembros.map(m => {
-    const li = el('li', {}, el('span', {}, el('b', { textContent: m.nombre }), el('small', { textContent: `${m.email} · última vez ${dia(m.ultima_entrada)}${m.bloqueado ? ' · sin acceso' : ''}` })));
-    if (m.id !== g.yo) li.append(el('button', { type: 'button', textContent: m.bloqueado ? 'Dejar entrar' : 'Quitar acceso', onclick: conSesion(async () => { await pedir('bloquear', { miembro: m.id, si: !m.bloqueado }); gestion(); }) }));
-    return li;
+    const d = el('details', {}, el('summary', {}, el('b', { textContent: m.nombre }), el('small', { textContent: m.email }),
+      el('small', { className: m.ficha || m.gestiona ? 'bien' : 'ojo', textContent: m.bloqueado ? 'Sin acceso' : m.ficha ? `En las fichas: ${m.ficha}` : m.gestiona ? 'Gestiona el álbum' : 'Este correo no está en las fichas' }),
+      el('small', { textContent: `${cuantas(m.visitas, 'visita')} · ${tiempo(m.segundos)} · abre ${cuantas(m.vistas, 'foto')} · guarda ${m.guardadas}` })));
+    const caja = el('div', { className: 'det', textContent: 'Un momento…' }); d.dataset.id = m.id; d.append(caja);
+    d.addEventListener('toggle', conSesion(async () => {
+      if (!d.open || d.lista) return; d.lista = true; const x = await pedir('detalle', { miembro: m.id }); caja.replaceChildren();
+      caja.append(el('p', { textContent: x.guardadas.length ? 'Fotos que ha guardado' : 'No ha guardado ninguna foto.' }));
+      if (x.guardadas.length) caja.append(el('div', { className: 'minis' }, ...x.guardadas.map(f => el('img', { src: f.mini || '', alt: `Guardada el ${dia(f.fecha)}`, title: `Guardada el ${hora(f.fecha)}`, loading: 'lazy' }))));
+      caja.append(el('p', { textContent: 'Visitas' }), el('ul', {}, ...(x.visitas.length ? x.visitas.map(v => el('li', { textContent: `${hora(v.inicio)} · ${tiempo(v.segundos)} · ${v.movil ? 'móvil' : 'ordenador'}` })) : [el('li', { textContent: 'Ninguna todavía.' })])));
+      if (m.id !== g.yo) caja.append(el('button', { type: 'button', textContent: m.bloqueado ? 'Dejar entrar' : 'Quitar acceso', onclick: conSesion(async () => { await pedir('bloquear', { miembro: m.id, si: !m.bloqueado }); gestion(); }) }));
+    }));
+    if (abierta.has(m.id)) d.open = true;
+    return el('li', {}, d);
   }));
   $('gtotal').textContent = g.miembros.length;
   if (!$('gestion').open) $('gestion').showModal();
@@ -242,7 +271,7 @@ $('fnueva').onsubmit = e => { e.preventDefault(); conSesion(async () => { await 
 // ------------------------------------------------------------ botones y gestos
 document.querySelectorAll('[data-album]').forEach(b => b.onclick = () => abrir(b.dataset.album));
 $('yo').onclick = () => $('cuenta').showModal(); $('bgestion').onclick = gestion;
-$('salir').onclick = async () => { try { await pedir('salir'); } catch {} window.google?.accounts?.id?.disableAutoSelect(); fuera(); };
+$('salir').onclick = async () => { try { await latido(); await pedir('salir'); } catch {} window.google?.accounts?.id?.disableAutoSelect(); fuera(); };
 document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('cerrar').onclick = () => history.back();
 addEventListener('popstate', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (document.body.dataset.v === 'album') { $('cuaderno').querySelector('iframe')?.remove(); ver('estante'); } });

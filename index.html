@@ -133,6 +133,9 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
 .sello{position:absolute;z-index:2;left:4cqw;top:4cqw;padding:1cqw 2.4cqw;border-radius:99px;background:var(--papel);color:var(--ciruela);font:700 3.1cqw/1.2 Manrope,sans-serif}
 #capa{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cir{position:absolute;padding:0;border:3px dashed #FFD45E;border-radius:50%;background:none;pointer-events:auto}.cir.si{border:2px solid #fff;background:#B89A96}
 #acc4 button{padding:0 16px}#acc3 button{padding:0 16px}
+#gmiembros li{display:block;padding:0}#gmiembros summary{padding:12px 30px 12px 0;cursor:pointer;position:relative;list-style:none;overflow-wrap:anywhere}#gmiembros summary::-webkit-details-marker{display:none}#gmiembros summary::after{content:"";position:absolute;right:8px;top:20px;width:9px;height:9px;border:solid var(--ciruela);border-width:0 2px 2px 0;transform:rotate(45deg)}#gmiembros details[open] summary::after{transform:rotate(225deg);top:25px}
+.papel small.bien{color:#24633F;font-weight:700}.papel small.ojo{color:#9B1C31;font-weight:700}.det{padding:0 0 16px}.det p{margin:10px 0 6px;font-weight:700}.det li{padding:6px 0!important;font-size:.92rem}.det button{margin-top:10px}
+.papel .minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.papel .minis img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
 </style>
 </head>
 <body data-v="entrada">
@@ -153,7 +156,7 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
       <p>Está en el grupo de WhatsApp. Solo te la pedimos la primera vez.</p>
     </form></div>
     <p class="error" id="error" role="alert" hidden></p>
-    <p class="nota">Solo guardamos tu nombre y tu correo, para saber quién entra.</p>
+    <p class="nota">Para cuidar el álbum, la asociación ve quién entra, cuándo y qué fotos abre o guarda.</p>
   </div>
 </section>
 
@@ -191,6 +194,6 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
   <h3>Cambiar la contraseña del grupo</h3><form id="fnueva"><input id="nueva" type="text" autocomplete="off" aria-label="Contraseña nueva" minlength="8" maxlength="60" required><button class="boton ancho">Cambiarla</button></form>
   <p><button type="button" class="liso" data-cerrar style="width:100%">Cerrar</button></p></dialog>
 <div class="aviso" id="aviso" role="status"></div>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
