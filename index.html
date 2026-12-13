@@ -128,6 +128,11 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
 .papel li button{min-height:44px;padding:0 14px;border:1px solid #916F69;border-radius:99px;background:#fff;font-weight:700;font-size:.9rem}
 .papel input{text-align:left;letter-spacing:0;margin:0 0 10px}
 @media (min-width:700px) and (max-height:760px){#estante{padding-top:14px;padding-bottom:20px}#estante h1{margin-top:4px;font-size:2.4rem}.libros{margin-top:16px;max-width:min(640px,74vh)}}
+/* gestión: revisar y tapar */
+.revision{max-width:640px;margin:16px auto 0;padding:14px 18px;background:var(--papel);border-radius:10px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:0 10px 24px -16px rgba(69,26,42,.6)}.revision p{margin:0;flex:1 1 200px;font-weight:700}
+.sello{position:absolute;z-index:2;left:4cqw;top:4cqw;padding:1cqw 2.4cqw;border-radius:99px;background:var(--papel);color:var(--ciruela);font:700 3.1cqw/1.2 Manrope,sans-serif}
+#capa{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cir{position:absolute;padding:0;border:3px dashed #FFD45E;border-radius:50%;background:none;pointer-events:auto}.cir.si{border:2px solid #fff;background:#B89A96}
+#acc4 button{padding:0 16px}#acc3 button{padding:0 16px}
 </style>
 </head>
 <body data-v="entrada">
@@ -156,6 +161,7 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
   <div class="cab"><img src="logo-abanico.svg" alt="Asociación Beatriz Pastor"><button type="button" class="yo" id="yo" aria-label="Tu cuenta"></button></div>
   <h1>Nuestros <em>recuerdos</em></h1>
   <p class="sub">Elige un álbum y pasa las páginas.</p>
+  <div class="revision" id="r-princesas" hidden></div><div class="revision" id="r-visir" hidden></div>
   <div class="libros">
     <button class="libro" type="button" data-album="princesas"><span class="tapa"><img src="img/portada-princesas.webp" alt=""></span><b>Cabalgata de las Princesas</b><small>5 de diciembre de 2026<br><span id="n-princesas"></span></small></button>
     <button class="libro" type="button" data-album="visir"><span class="tapa"><img src="img/portada-visir.webp" alt=""></span><b>Cabalgata del Gran Visir</b><small>11 de diciembre de 2026<br><span id="n-visir"></span></small></button>
@@ -171,8 +177,11 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
 <dialog id="visor" aria-label="Foto a pantalla completa">
   <div class="alto"><button class="redondo" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="vnum" style="font-weight:700"></span><span style="width:46px"></span></div>
   <div class="marco"><img id="grande" alt=""></div>
-  <div><div class="acc" id="acc1"><button type="button" class="si" id="bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></svg>Guardar</button><button type="button" id="quitar">Quitar esta foto</button></div>
-  <div class="acc" id="acc2" hidden><p>¿La quitamos? Dejará de verla todo el mundo.</p><button type="button" class="si" id="siquitar">Sí, quitarla</button><button type="button" id="nodejar">No, dejarla</button></div></div>
+  <div><div class="acc" id="acc1"><button type="button" class="si" id="bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></svg>Guardar</button><button type="button" id="quitar">Quitar esta foto</button><button type="button" id="tapar1" hidden>Tapar cara</button></div>
+  <div class="acc" id="acc2" hidden><p>¿La quitamos? Dejará de verla todo el mundo.</p><button type="button" class="si" id="siquitar">Sí, quitarla</button><button type="button" id="nodejar">No, dejarla</button></div>
+  <div class="acc" id="acc3" hidden><p id="ayuda3"></p><button type="button" class="si" id="vale">Está bien</button><button type="button" id="tapar3">Tapar cara</button><button type="button" id="quitar3">Quitar</button></div>
+  <div class="acc" id="acc4" hidden><p>Toca la cara. Toca el círculo para deshacerlo.</p><button type="button" id="menor" aria-label="Círculo más pequeño">−</button><button type="button" id="mayor" aria-label="Círculo más grande">+</button><button type="button" class="si" id="guardatapa">Guardar</button><button type="button" id="dejatapa">Cancelar</button></div></div>
+  <div id="capa"></div>
 </dialog>
 
 <dialog id="cuenta" class="papel" aria-label="Tu cuenta"><h2 id="ynombre"></h2><div class="fila"><button type="button" class="liso" id="bgestion" hidden>Gestionar el álbum</button><button type="button" class="liso" id="salir">Salir</button><button type="button" class="boton" data-cerrar>Volver</button></div></dialog>
@@ -182,6 +191,6 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
   <h3>Cambiar la contraseña del grupo</h3><form id="fnueva"><input id="nueva" type="text" autocomplete="off" aria-label="Contraseña nueva" minlength="8" maxlength="60" required><button class="boton ancho">Cambiarla</button></form>
   <p><button type="button" class="liso" data-cerrar style="width:100%">Cerrar</button></p></dialog>
 <div class="aviso" id="aviso" role="status"></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

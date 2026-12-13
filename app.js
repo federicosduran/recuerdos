@@ -52,6 +52,7 @@ $('reintentar').onclick = () => { $('reintentar').hidden = true; prepararGoogle(
 async function cargar() {
   const r = await pedir('fotos'); yo = r; FOTOS = r.fotos; cargadas = Date.now();
   $('yo').textContent = (r.nombre || '?').trim()[0].toUpperCase(); $('ynombre').textContent = r.nombre; $('bgestion').hidden = !r.admin;
+  pintarRevision();
   for (const k in LIBROS) { const n = FOTOS.filter(f => f.album === k).length; $('n-' + k).textContent = n ? `${n} ${n === 1 ? 'foto' : 'fotos'}` : 'Esperando vuestras fotos'; }
 }
 function fuera() { guarda.s = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); FOTOS = []; $('cuaderno').replaceChildren(); ver('entrada'); prepararGoogle(); }
@@ -101,7 +102,7 @@ function montar() {
   if (fotos.length) {
     const pgs = componer(fotos); fotos = pgs.flatMap(p => p.fotos.map(x => x.f));
     let n = 0;
-    for (const p of pgs) hojas.push(['', (p.cap ? F2 : '') + (p.cap ? '<h3 class="letra gr" style="left:9%;right:30%;top:5%"></h3>' : '') + p.fotos.map(x => `<button class="foto" type="button" data-foto="${n}" style="left:${x.x.toFixed(2)}%;top:${x.y.toFixed(2)}%;width:${x.w.toFixed(2)}%;--g:${x.g}deg" aria-label="Ver la foto ${n + 1}"><img alt="" draggable="false" width="${x.f.w}" height="${x.f.h}" data-n="${n++}"></button>`).join(''), p.cap]);
+    for (const p of pgs) hojas.push(['', (p.cap ? F2 : '') + (p.cap ? '<h3 class="letra gr" style="left:9%;right:30%;top:5%"></h3>' : '') + p.fotos.map(x => `<button class="foto" type="button" data-foto="${n}" style="left:${x.x.toFixed(2)}%;top:${x.y.toFixed(2)}%;width:${x.w.toFixed(2)}%;--g:${x.g}deg" aria-label="Ver la foto ${n + 1}">${x.f.pub === false ? `<span class="sello">${x.f.rev ? 'Con visto bueno' : 'Por revisar'}</span>` : ''}<img alt="" draggable="false" width="${x.f.w}" height="${x.f.h}" data-n="${n++}"></button>`).join(''), p.cap]);
     if (L.video) hojas.push(['', `<h3 class="letra gr" style="left:9%;right:9%;top:12%;text-align:center">Nuestro vídeo</h3><div class="foto video" style="left:6%;top:30%;width:88%"><button type="button" class="tele" data-video aria-label="Ver el vídeo"><img src="img/${L.portada}.webp" alt=""><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg></span></button></div><p class="letra" style="left:10%;right:10%;top:72%;text-align:center">Dadle al play y volved a aquella tarde</p>`]);
     hojas.push(['', F1 + adorno(L.adorno, 'left:29%;top:9%;width:42%') + `<div class="centro" style="top:42%"><h3 class="letra gr" style="position:static">Gracias, familias</h3><p>Este álbum existe por vosotros.<br>¿Tenéis más fotos de aquel día?</p><a class="boton" href="${SUBIR[clave]}" target="_blank" rel="noopener">Añadir las mías</a></div>`]);
   } else hojas.push(['', `<h3 class="letra gr" style="left:9%;right:9%;top:6%;text-align:center">Aquí van las vuestras</h3>` + hueco(8, 21, 52, 24, -2.5) + hueco(54, 42, 38, 30, 2.5) + hueco(10, 51, 37, 22, -1.5) + adorno(L.adorno, 'left:72%;top:18%;width:17%') + `<div class="centro" style="top:79%"><a class="boton" href="${SUBIR[clave]}" target="_blank" rel="noopener">Añadir las mías</a></div>`]);
@@ -120,16 +121,88 @@ function pintar() {
   $('num').textContent = pag ? `${pag} de ${n - 1}` : 'Portada'; $('ant').disabled = !pag; $('sig').disabled = pag === n - 1;
 }
 /** Los enlaces de las fotos caducan: si una falla, se piden otros (como mucho una vez por minuto). */
-const renovar = conSesion(async () => { if (Date.now() - cargadas < 6e4) return; cargadas = Date.now(); await cargar(); if (document.body.dataset.v === 'album') { montar(); if ($('visor').open && fotos.length) grande(fi); } });
+const renovar = conSesion(async () => { if (Date.now() - cargadas < 6e4) return; cargadas = Date.now(); await cargar(); if (document.body.dataset.v === 'album') { montar(); if ($('visor').open && fotos.length) grande(fi); } else if (revisando) $('visor').close(); });
 function pasar(d) { const n = pag + d; if (n < 0 || n >= $('cuaderno').children.length) return; pag = n; pintar(); }
 
 // ------------------------------------------------------------ foto grande
+let revisando = false;
 function grande(i) {
-  fi = (i + fotos.length) % fotos.length; const f = fotos[fi]; confirma(false);
-  $('grande').src = f.mini; const g = new Image(); g.onload = () => { if (fotos[fi] === f) $('grande').src = f.grande; }; g.onerror = renovar; g.src = f.grande;
+  if (!fotos.length) return;
+  fi = (i + fotos.length) % fotos.length; const f = fotos[fi]; tapando = false; circulos = []; modo();
+  $('grande').src = f.mini; const g = new Image(); g.onload = () => { if (fotos[fi] === f && !tapando) $('grande').src = f.grande; }; g.onerror = renovar; g.src = f.grande;
   $('vnum').textContent = `${fi + 1} de ${fotos.length}`; if (!$('visor').open) $('visor').showModal();
+  pintarCirculos();
 }
-function confirma(si) { $('acc1').hidden = si; $('acc2').hidden = !si; }
+/** Qué botones tocan: familia, confirmación, revisión (gestión) o tapando caras. */
+function modo(confirmar) {
+  const f = fotos[fi], borrador = yo.admin && f.pub === false;
+  $('acc1').hidden = confirmar || tapando || borrador; $('acc2').hidden = !confirmar; $('acc3').hidden = confirmar || tapando || !borrador; $('acc4').hidden = !tapando;
+  $('tapar1').hidden = !yo.admin; $('vale').textContent = f.rev ? 'Siguiente' : 'Está bien';
+  $('ayuda3').textContent = f.rev ? 'Esta ya tiene el visto bueno.' : f.marcas?.length ? 'Comprueba el círculo amarillo: puede ser una niña sin permiso.' : '¿Sale alguna niña sin permiso?';
+}
+const confirma = si => modo(si);
+
+// ---- tapar caras (solo gestión): se hace aquí y se sube la foto ya tapada
+let tapando = false, circulos = [], tam = .07;
+function caja() { const g = $('grande'), f = fotos[fi], r = g.getBoundingClientRect(), e = Math.min(r.width / f.w, r.height / f.h), w = f.w * e, h = f.h * e; return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h }; }
+const elipse = ([x, y, w, h]) => ({ cx: x + w / 2, cy: y + h * .45, rx: w * .9, ry: h * .98 });
+function pintarCirculos() {
+  const L = $('capa'); L.replaceChildren(); const f = fotos[fi]; if (!yo.admin || !f) return;
+  const c = caja(), b = $('visor').getBoundingClientRect();
+  const pon = (m, si) => { const e = elipse(m), d = el('button', { type: 'button', className: 'cir' + (si ? ' si' : '') }); d.setAttribute('aria-label', si ? 'Destapar esta cara' : 'Tapar esta cara');
+    d.style.cssText = `left:${c.x - b.left + (e.cx - e.rx) * c.w}px;top:${c.y - b.top + (e.cy - e.ry) * c.w}px;width:${e.rx * 2 * c.w}px;height:${e.ry * 2 * c.w}px`;
+    d.onclick = () => { if (si) circulos = circulos.filter(x => x !== m); else circulos.push(m); if (!tapando) { tapando = true; modo(); } pintarCirculos(); }; L.append(d); };
+  (f.marcas || []).filter(m => !circulos.includes(m)).forEach(m => pon(m, false)); circulos.forEach(m => pon(m, true));
+  $('guardatapa').disabled = !circulos.length;
+}
+addEventListener('resize', () => { if ($('visor').open) pintarCirculos(); });
+$('grande').addEventListener('click', e => {
+  if (movido) { movido = false; return; } if (!tapando) return;
+  const c = caja(), x = (e.clientX - c.x) / c.w, y = (e.clientY - c.y) / c.w; if (x < 0 || x > 1 || y < 0 || y > c.h / c.w) return;
+  const w = tam, h = tam * 1.3; circulos.push([x - w / 2, y - h * .45, w, h]); pintarCirculos();
+});
+$('tapar1').onclick = $('tapar3').onclick = () => { tapando = true; const m = fotos[fi].marcas?.[0]; tam = m ? Math.min(.2, Math.max(.025, m[2])) : .07; modo(); requestAnimationFrame(pintarCirculos); };
+const talla = k => () => { const u = circulos.at(-1); tam = Math.min(.5, Math.max(.015, (u ? u[2] : tam) * k)); if (u) { const cx = u[0] + u[2] / 2, cy = u[1] + u[3] * .45; circulos[circulos.length - 1] = [cx - tam / 2, cy - tam * 1.3 * .45, tam, tam * 1.3]; pintarCirculos(); } };
+$('mayor').onclick = talla(1.25); $('menor').onclick = talla(.8);
+$('dejatapa').onclick = () => { tapando = false; circulos = []; modo(); requestAnimationFrame(pintarCirculos); };
+const lienzo = (w, h) => { const c = el('canvas', { width: w, height: h }); return [c, c.getContext('2d')]; };
+const base64 = c => c.toDataURL('image/jpeg', .88).split(',')[1];
+$('guardatapa').onclick = conSesion(async () => {
+  const f = fotos[fi], cs = circulos; $('guardatapa').disabled = true; $('guardatapa').textContent = 'Guardando…';
+  try {
+    const r = await fetch(f.grande); if (!r.ok) throw new Error('No se ha podido abrir la foto. Prueba otra vez.');
+    const im = await createImageBitmap(await r.blob()), [c, x] = lienzo(im.width, im.height); x.drawImage(im, 0, 0);
+    for (const m of cs) {
+      const e = elipse(m), W = im.width, x0 = (e.cx - e.rx) * W, y0 = (e.cy - e.ry) * W, w = e.rx * 2 * W, h = e.ry * 2 * W, [p, q] = lienzo(5, 6);
+      q.drawImage(c, x0, y0, w, h, 0, 0, 5, 6); const d = q.getImageData(0, 0, 5, 6); for (let k = 3; k < d.data.length; k += 4) d.data[k] = 255; q.putImageData(d, 0, 0);
+      x.save(); x.beginPath(); x.ellipse(e.cx * W, e.cy * W, e.rx * W, e.ry * W, 0, 0, 7); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(p, x0, y0, w, h); x.restore();
+    }
+    const k = Math.min(1, 800 / Math.max(c.width, c.height)), [m2, y] = lienzo(Math.round(c.width * k), Math.round(c.height * k)); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, m2.width, m2.height);
+    Object.assign(f, await pedir('tapar', { foto: f.id, grande: base64(c), mini: base64(m2) }), { marcas: [] });
+    grande(fi); avisar('Cara tapada');
+  } finally { $('guardatapa').textContent = 'Guardar'; $('guardatapa').disabled = !circulos.length; }
+});
+
+// ---- revisión de borradores
+function pintarRevision() {
+  for (const k in LIBROS) {
+    const z = $('r-' + k), b = FOTOS.filter(f => f.album === k && f.pub === false), falta = b.filter(f => !f.rev).length, listas = b.length - falta; z.replaceChildren(); z.hidden = !yo.admin || !b.length; if (z.hidden) continue;
+    z.append(el('p', { textContent: `${LIBROS[k].nombre}: ${b.length} ${b.length === 1 ? 'foto' : 'fotos'} que solo ve la gestión` }));
+    if (falta) z.append(el('button', { type: 'button', className: 'boton', textContent: `Revisar (${falta})`, onclick: () => { revisando = true; clave = k; fotos = b.filter(f => !f.rev); grande(0); } }));
+    if (listas) { const bt = el('button', { type: 'button', className: 'liso', textContent: `Enseñar ${listas} a las familias` }); let seguro = false;
+      bt.onclick = conSesion(async () => { if (!seguro) { seguro = true; bt.textContent = `¿Seguro? Pulsa otra vez para enseñar ${listas}`; return; } bt.disabled = true; const r = await pedir('publicar', { album: k }); await cargar(); avisar(`Las familias ya ven ${r.publicadas} más`); }); z.append(bt); }
+  }
+}
+function trasRevisar(quitada) {   // pasa a la siguiente; en revisión, la foto resuelta sale de la lista
+  if (revisando) { fotos.splice(fi, 1); if (!fotos.length) { $('visor').close(); return avisar('Todas revisadas'); } return grande(Math.min(fi, fotos.length - 1)); }
+  if (quitada) { montar(); if (!fotos.length) return $('visor').close(); return grande(Math.min(fi, fotos.length - 1)); }
+  if (fi === fotos.length - 1) $('visor').close(); else grande(fi + 1);
+}
+const ocupado = fn => conSesion(async () => { const bs = $('acc3').querySelectorAll('button'); bs.forEach(b => b.disabled = true); try { await fn(); } finally { bs.forEach(b => b.disabled = false); } });
+$('vale').onclick = ocupado(async () => { const f = fotos[fi]; if (!f.rev) { await pedir('revisar', { foto: f.id }); f.rev = true; } trasRevisar(false); });
+$('quitar3').onclick = ocupado(async () => { const f = fotos[fi]; await pedir('quitar', { foto: f.id }); FOTOS = FOTOS.filter(x => x !== f); trasRevisar(true); avisar('Quitada. Puedes devolverla en Gestionar el álbum.'); });
+$('visor').addEventListener('close', () => { if (yo.admin) { pintarRevision(); if (!revisando && document.body.dataset.v === 'album') montar(); } revisando = false; });
+
 $('bajar').onclick = async () => {
   const b = $('bajar'); b.disabled = true;
   try {
@@ -177,13 +250,13 @@ $('mas').onclick = () => open(SUBIR[clave], '_blank', 'noopener');
 $('ant').onclick = () => pasar(-1); $('sig').onclick = () => pasar(1);
 let x0 = null, movido = false;
 function arrastre(e, fn) { e.addEventListener('pointerdown', v => { x0 = [v.clientX, v.clientY]; movido = false; }); e.addEventListener('pointerup', v => { if (!x0) return; const dx = v.clientX - x0[0], dy = v.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) { movido = true; fn(dx < 0 ? 1 : -1); } }); e.style.touchAction = 'pan-y pinch-zoom'; }
-arrastre($('mesa'), pasar); arrastre($('grande'), d => grande(fi + d)); $('grande').draggable = false;
+arrastre($('mesa'), pasar); arrastre($('grande'), d => { if (!tapando) grande(fi + d); }); $('grande').draggable = false;
 $('cuaderno').addEventListener('click', e => {
   if (movido) { movido = false; e.preventDefault(); return; }
   const f = e.target.closest('[data-foto]'); if (f) return grande(+f.dataset.foto);
   const v = e.target.closest('[data-video]'); if (v) v.parentNode.append(el('iframe', { src: `https://www.youtube-nocookie.com/embed/${libro.video}?autoplay=1&rel=0&playsinline=1`, allow: 'autoplay; fullscreen; encrypted-media', allowFullscreen: true, title: 'Vídeo de la cabalgata', referrerPolicy: 'strict-origin-when-cross-origin' }));
 });
-addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d || e.target.matches('input')) return; if ($('visor').open) grande(fi + d); else if (!document.querySelector('dialog[open]') && document.body.dataset.v === 'album') pasar(d); });
+addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d || e.target.matches('input')) return; if ($('visor').open) { if (!tapando) grande(fi + d); } else if (!document.querySelector('dialog[open]') && document.body.dataset.v === 'album') pasar(d); });
 
 ver('entrada');
 if (guarda.s) { paso(0, 'Abriendo el álbum…'); cargar().then(() => ver('estante')).catch(e => { if (e.codigo === 'sesion') fuera(); else { paso(0, e.message); $('reintentar').hidden = false; $('reintentar').onclick = () => location.reload(); } }); }
