@@ -51,7 +51,7 @@ input{width:100%;min-height:52px;padding:0 18px;border:1px solid #916F69;border-
 .yo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:var(--ciruela);color:#fff;font-weight:700}
 #estante h1{max-width:860px;margin:18px auto 4px;font-size:clamp(2.1rem,9vw,3.2rem);line-height:1.1}
 #estante .sub{max-width:860px;margin:0 auto;color:var(--suave)}
-.libros{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;max-width:640px;margin:28px auto 0}
+.libros{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;max-width:min(640px,78vh);margin:28px auto 0}
 .libro{position:relative;display:block;padding:0;border:0;background:none;text-align:left}
 .tapa{position:relative;display:block;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--ciruela);box-shadow:0 22px 34px -18px rgba(69,26,42,.75),5px 4px 0 -1px #F4E9E2,7px 6px 0 -1px #D9C3B8;transition:transform .25s}
 .libro:hover .tapa{transform:translateY(-5px) rotate(-.6deg)}
@@ -127,6 +127,7 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
 .papel li span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.papel li small{display:block;color:var(--suave)}.papel li img{width:74px;height:74px;object-fit:cover;border-radius:4px}
 .papel li button{min-height:44px;padding:0 14px;border:1px solid #916F69;border-radius:99px;background:#fff;font-weight:700;font-size:.9rem}
 .papel input{text-align:left;letter-spacing:0;margin:0 0 10px}
+@media (min-width:700px) and (max-height:760px){#estante{padding-top:14px;padding-bottom:20px}#estante h1{margin-top:4px;font-size:2.4rem}.libros{margin-top:16px;max-width:min(640px,74vh)}}
 </style>
 </head>
 <body data-v="entrada">
