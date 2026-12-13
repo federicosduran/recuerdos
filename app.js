@@ -149,9 +149,12 @@ function pintar() {
     if (i !== pag) h.querySelector('iframe')?.remove();
   });
   $('num').textContent = pag ? `${pag} de ${n - 1}` : 'Portada'; $('ant').disabled = !pag; $('sig').disabled = pag === n - 1;
+  $('pista').hidden = tocada.s || !hs[pag].querySelector('[data-foto]');
 }
 /** Los enlaces de las fotos caducan: si una falla, se piden otros (como mucho una vez por minuto). */
 const renovar = conSesion(async () => { if (Date.now() - cargadas < 6e4) return; cargadas = Date.now(); await cargar(); if (document.body.dataset.v === 'album') { montar(); if ($('visor').open && fotos.length) grande(fi); } else if (revisando) $('visor').close(); });
+/** El aviso de «toca una foto» sale hasta que la persona abre la primera. */
+const tocada = { get s() { try { return this.m || !!localStorage.getItem('album-tocada'); } catch { return this.m; } }, pon() { this.m = true; $('pista').hidden = true; try { localStorage.setItem('album-tocada', '1'); } catch {} } };
 function pasar(d) { const n = pag + d; if (n < 0 || n >= $('cuaderno').children.length) return; pag = n; pintar(); }
 
 // ------------------------------------------------------------ foto grande
@@ -161,7 +164,7 @@ function grande(i) {
   fi = (i + fotos.length) % fotos.length; const f = fotos[fi]; tapando = false; circulos = []; modo();
   $('grande').src = f.mini; const g = new Image(); g.onload = () => { if (fotos[fi] === f && !tapando) $('grande').src = f.grande; }; g.onerror = renovar; g.src = f.grande;
   $('vnum').textContent = `${fi + 1} de ${fotos.length}`; if (!$('visor').open) $('visor').showModal();
-  pintarCirculos(); if (f.pub !== false) apuntar('ver', f);
+  pintarCirculos(); if (f.pub !== false) apuntar('ver', f); tocada.pon();
 }
 /** Qué botones tocan: familia, confirmación, revisión (gestión) o tapando caras. */
 function modo(confirmar) {
