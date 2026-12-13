@@ -1,7 +1,7 @@
 const API = 'https://vzbkwsmwbzdwsfvhyyrn.supabase.co/functions/v1/album';
 const SUBIR = { princesas: 'https://asociacionbeatrizpastor.com/cp26/', visir: 'https://visir.asociacionbeatrizpastor.com/' };
 const LIBROS = {
-  princesas: { nombre: 'Las Princesas', titulo: 'Cabalgata de las Princesas', fecha: '5 de diciembre de 2026', portada: 'portada-princesas', adorno: 'adorno-princesas', video: 'XJa9YlRHMao' },
+  princesas: { nombre: 'Las Princesas', titulo: 'Cabalgata de las Princesas', fecha: '5 de diciembre de 2026', portada: 'portada-princesas', adorno: 'adorno-princesas' },
   visir: { nombre: 'El Gran Visir', titulo: 'Cabalgata del Gran Visir', fecha: '11 de diciembre de 2026', portada: 'portada-visir', adorno: 'adorno-visir', noche: true },
 };
 const $ = id => document.getElementById(id);
