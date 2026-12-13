@@ -152,8 +152,8 @@ function grande(i) {
 function modo(confirmar) {
   const f = fotos[fi], borrador = yo.admin && f.pub === false;
   $('acc1').hidden = confirmar || tapando || borrador; $('acc2').hidden = !confirmar; $('acc3').hidden = confirmar || tapando || !borrador; $('acc4').hidden = !tapando;
-  $('tapar1').hidden = !yo.admin; $('vale').textContent = f.rev ? 'Siguiente' : 'Está bien';
-  $('ayuda3').textContent = f.rev ? 'Esta ya tiene el visto bueno.' : f.marcas?.length ? 'Comprueba el círculo amarillo: puede ser una niña sin permiso.' : '¿Sale alguna niña sin permiso?';
+  $('tapar1').hidden = !yo.admin; const nc = f.marcas?.length || 0; $('tapatodas').hidden = nc < 2; $('tapatodas').textContent = `Tapar los ${nc} círculos`; $('vale').textContent = f.rev ? 'Siguiente' : 'Está bien';
+  $('ayuda3').textContent = f.rev ? 'Esta ya tiene el visto bueno.' : f.marcas?.length ? (f.marcas.length > 1 ? 'Comprueba los círculos amarillos: pueden ser niñas sin permiso.' : 'Comprueba el círculo amarillo: puede ser una niña sin permiso.') : '¿Sale alguna niña sin permiso?';
 }
 const confirma = si => modo(si);
 
@@ -177,6 +177,7 @@ $('grande').addEventListener('click', e => {
   const w = tam, h = tam * 1.3; circulos.push([x - w / 2, y - h * .45, w, h]); pintarCirculos();
 });
 $('tapar1').onclick = $('tapar3').onclick = () => { tapando = true; const m = fotos[fi].marcas?.[0]; tam = m ? Math.min(.2, Math.max(.025, m[2])) : .07; modo(); requestAnimationFrame(pintarCirculos); };
+$('tapatodas').onclick = () => { circulos = [...fotos[fi].marcas]; tapando = true; modo(); requestAnimationFrame(pintarCirculos); };
 const talla = k => () => { const u = circulos.at(-1); tam = Math.min(.5, Math.max(.015, (u ? u[2] : tam) * k)); if (u) { const cx = u[0] + u[2] / 2, cy = u[1] + u[3] * .45; circulos[circulos.length - 1] = [cx - tam / 2, cy - tam * 1.3 * .45, tam, tam * 1.3]; pintarCirculos(); } };
 $('mayor').onclick = talla(1.25); $('menor').onclick = talla(.8);
 $('dejatapa').onclick = () => { tapando = false; circulos = []; modo(); requestAnimationFrame(pintarCirculos); };
