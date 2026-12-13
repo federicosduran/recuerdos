@@ -41,6 +41,7 @@ body[data-v=entrada] #entrada,body[data-v=estante] #estante,body[data-v=album] #
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 28px;border:0;border-radius:99px;background:linear-gradient(180deg,#7F3852,var(--ciruela) 60%,var(--ciruela-p));color:#fff;font-weight:700;text-decoration:none;box-shadow:0 12px 24px -12px rgba(69,26,42,.8)}
 .boton:active,.google:active{transform:scale(.98)}
 .boton.ancho{width:100%}
+.enlace{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 10px;border:0;background:none;color:var(--ciruela);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.enlace[hidden]{display:none}#fcorreo .campo{margin-top:16px}#ayudaclave{margin:0 0 14px}
 .campo{display:block;text-align:left;font-weight:700;margin:24px 0 6px}
 input{width:100%;min-height:52px;padding:0 18px;border:1px solid #916F69;border-radius:99px;background:#fff;text-align:center;font-size:1.1rem;letter-spacing:.08em;margin-bottom:14px}
 
@@ -148,12 +149,31 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
     <p>El álbum de las familias de la asociación.</p>
     <p id="paso0" role="status">Un momento…</p>
     <button class="boton" type="button" id="reintentar" style="margin-top:16px" hidden>Reintentar</button>
-    <div id="paso1" hidden><div id="bgoogle"></div></div>
+    <div id="paso1" hidden><div id="bgoogle"></div><button type="button" class="enlace" id="sincorreo" hidden>¿Sin Gmail? Entra con tu correo</button></div>
     <div id="paso2" hidden><form id="fclave">
       <label class="campo" for="clave">Contraseña del grupo</label>
       <input id="clave" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-describedby="error">
       <button class="boton ancho" id="bentrar">Abrir el álbum</button>
       <p>Está en el grupo de WhatsApp. Solo te la pedimos la primera vez.</p>
+    </form></div>
+    <div id="paso3" hidden><form id="fcorreo">
+      <label class="campo" for="cnombre">Tu nombre y apellido</label>
+      <input id="cnombre" type="text" autocomplete="name" maxlength="80" required>
+      <label class="campo" for="ccorreo">Tu correo</label>
+      <input id="ccorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" required>
+      <label class="campo" for="cclave">Contraseña del grupo</label>
+      <input id="cclave" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-describedby="ayudaclave" required>
+      <p id="ayudaclave">Está en el grupo de WhatsApp.</p>
+      <button class="boton ancho" id="bcodigo">Mandarme un código</button>
+      <button type="button" class="enlace volver">Entrar con Google</button>
+    </form></div>
+    <div id="paso4" hidden><form id="fcodigo">
+      <p id="codigopara"></p>
+      <label class="campo" for="codigo">Código de 6 números</label>
+      <input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required>
+      <button class="boton ancho" id="bcodigo2">Abrir el álbum</button>
+      <p>¿No llega? Mira en «no deseado». El código vale 15 minutos.</p>
+      <button type="button" class="enlace" id="otrocodigo">Cambiar el correo o pedir otro</button>
     </form></div>
     <p class="error" id="error" role="alert" hidden></p>
     <p class="nota">Para cuidar el álbum, la asociación ve quién entra, cuándo y qué fotos abre o guarda.</p>
@@ -194,6 +214,6 @@ dialog.papel h2{font-size:1.5rem;margin-bottom:14px}dialog.papel h3{font-size:1.
   <h3>Cambiar la contraseña del grupo</h3><form id="fnueva"><input id="nueva" type="text" autocomplete="off" aria-label="Contraseña nueva" minlength="8" maxlength="60" required><button class="boton ancho">Cambiarla</button></form>
   <p><button type="button" class="liso" data-cerrar style="width:100%">Cerrar</button></p></dialog>
 <div class="aviso" id="aviso" role="status"></div>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

@@ -38,12 +38,12 @@ let yo = {}, FOTOS = [], libro, clave, pag = 0, fotos = [], fi = 0, cargadas = 0
 
 // ------------------------------------------------------------ entrada
 let credencial = null;
-function paso(n, texto) { $('paso1').hidden = n !== 1; $('paso2').hidden = n !== 2; $('paso0').hidden = n !== 0; if (n === 0) $('paso0').textContent = texto; }
+function paso(n, texto) { for (let i = 0; i < 5; i++) $('paso' + i).hidden = n !== i; if (n === 0) $('paso0').textContent = texto; }
 function error(x) { $('error').textContent = x || ''; $('error').hidden = !x; }
 async function prepararGoogle() {
   paso(0, 'Un momento…');
   try {
-    const { cliente } = await pedir('info');
+    const { cliente, correo } = await pedir('info'); $('sincorreo').hidden = !correo;
     if (!cliente) return paso(0, 'Muy pronto, aquí estarán vuestras fotos.');
     await new Promise((ok, mal) => { if (window.google?.accounts) return ok(); const s = el('script', { src: 'https://accounts.google.com/gsi/client', onload: ok, onerror: () => mal(new Error('No se ha podido cargar Google. Prueba otra vez.')) }); document.head.append(s); });
     google.accounts.id.initialize({ client_id: cliente, callback: r => { credencial = r.credential; entrar(); }, auto_select: false });
@@ -62,6 +62,21 @@ async function entrar(contrasena) {
   finally { $('bentrar').disabled = false; }
 }
 $('fclave').onsubmit = e => { e.preventDefault(); const c = $('clave').value.trim(); if (c) entrar(c); else error('Escribe la contraseña del grupo.'); };
+// sin cuenta de Google: correo + contraseña del grupo, y un código que llega al correo
+let idCodigo = null;
+const conBoton = (b, fn) => async e => { e.preventDefault(); error(); $(b).disabled = true; try { await fn(); } catch (x) { if (x.codigo === 'caducado') paso(3); error(x.message); } finally { $(b).disabled = false; } };
+$('sincorreo').onclick = () => { error(); paso(3); $('cnombre').focus(); };
+document.querySelector('.volver').onclick = () => { error(); paso(1); };
+$('otrocodigo').onclick = () => { error(); paso(3); $('ccorreo').focus(); };
+$('fcorreo').onsubmit = conBoton('bcodigo', async () => {
+  const email = $('ccorreo').value.trim(), t = $('bcodigo').textContent; $('bcodigo').textContent = 'Enviando…';
+  try { idCodigo = (await pedir('codigo', { nombre: $('cnombre').value, email, clave: $('cclave').value })).id; } finally { $('bcodigo').textContent = t; }
+  $('codigopara').textContent = `Te hemos mandado un código a ${email}.`; $('codigo').value = ''; paso(4); $('codigo').focus();
+});
+$('fcodigo').onsubmit = conBoton('bcodigo2', async () => {
+  guarda.s = (await pedir('entrarcodigo', { id: idCodigo, codigo: $('codigo').value })).sesion; idCodigo = null; $('codigo').value = $('cclave').value = '';
+  await cargar(); ver('estante');
+});
 $('reintentar').onclick = () => { $('reintentar').hidden = true; prepararGoogle(); };
 
 async function cargar() {
